@@ -9,6 +9,7 @@ import { certificates, jobs, libraries, profile, projects } from "@/data/career"
 export function Studio() {
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const curtain = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -20,6 +21,7 @@ export function Studio() {
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const gate: { skip: () => void } = { skip: () => {} };
     const ctx = gsap.context(() => {
       if (bar.current) {
         gsap.set(bar.current, { scaleX: 0 });
@@ -34,21 +36,59 @@ export function Studio() {
 
       if (reduced) return;
 
-      gsap.from(".hero-line", {
-        yPercent: 110,
-        duration: 1.15,
-        ease: "power4.out",
-        stagger: 0.08,
+      const curtainEl = curtain.current;
+      const hamidi = root.current?.querySelector<HTMLElement>(".hero-line.italic");
+      const chars = gsap.utils.toArray<HTMLElement>(".hero-char");
+      const columns = gsap.utils.toArray<HTMLElement>(".intro-column");
+      const line = root.current?.querySelector<HTMLElement>(".hero-name");
+
+      if (!hamidi || !line || !curtainEl || columns.length === 0) return;
+
+      const lineBox = line.getBoundingClientRect();
+      line.style.setProperty("--line-w", `${lineBox.width}px`);
+      line.querySelectorAll<HTMLElement>(".hero-piece").forEach((piece) => {
+        piece.style.setProperty("--char-x", `${piece.getBoundingClientRect().left - lineBox.left}px`);
       });
 
-      gsap.from(".hero-fade", {
-        y: 24,
-        autoAlpha: 0,
-        duration: 1,
-        delay: 0.35,
-        ease: "power3.out",
-        stagger: 0.08,
-      });
+      gsap.set(".hero-line", { autoAlpha: 1 });
+      gsap.set(chars, { yPercent: 110 });
+      gsap.set(hamidi, { yPercent: 110 });
+      gsap.set(".hero-kicker", { autoAlpha: 0, y: 8 });
+      gsap.set(".hero-fade", { autoAlpha: 0, y: 16 });
+      gsap.set(["header", ".scroll-progress"], { autoAlpha: 0 });
+
+      const finish = () => {
+        window.removeEventListener("pointerdown", skip);
+        window.removeEventListener("keydown", skip);
+        gsap.set(curtainEl, { autoAlpha: 0 });
+        document.documentElement.classList.remove("is-intro");
+        window.dispatchEvent(new Event("intro-unlock"));
+      };
+      const skip = () => {
+        if (tl.progress() < 1) tl.progress(1);
+      };
+
+      const tl = gsap.timeline({ onComplete: finish });
+
+      tl.to(
+        columns,
+        {
+          yPercent: (index) => (index % 2 === 0 ? -110 : 110),
+          duration: 1.15,
+          ease: "power4.inOut",
+          stagger: { each: 0.06, from: "center" },
+        },
+        0.05,
+      )
+        .to(chars, { yPercent: 0, duration: 1, ease: "power4.out" }, 0.32)
+        .to(hamidi, { yPercent: 0, duration: 1, ease: "power4.out" }, 0.48)
+        .to(".hero-kicker", { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.95)
+        .to(["header", ".scroll-progress"], { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, "<")
+        .to(".hero-fade", { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: "power3.out" }, 1.15);
+
+      gate.skip = skip;
+      window.addEventListener("pointerdown", skip);
+      window.addEventListener("keydown", skip);
 
       gsap.utils.toArray<HTMLElement>(".case").forEach((item) => {
         gsap.from(item.querySelector(".case-title"), {
@@ -64,12 +104,21 @@ export function Studio() {
       });
     }, root);
 
-    return () => ctx.revert();
+    return () => {
+      window.removeEventListener("pointerdown", gate.skip);
+      window.removeEventListener("keydown", gate.skip);
+      ctx.revert();
+    };
   }, []);
 
   return (
     <div ref={root} className="bg-[var(--bg)] text-[var(--ink)]">
-      <div className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-0.5 bg-[var(--line)]">
+      <div ref={curtain} className="intro-columns" aria-hidden="true">
+        {Array.from({ length: 7 }, (_, index) => (
+          <span key={index} className="intro-column" />
+        ))}
+      </div>
+      <div className="scroll-progress pointer-events-none fixed top-0 right-0 left-0 z-50 h-0.5 bg-[var(--line)]">
         <div ref={bar} className="progress h-full w-full origin-left bg-[var(--accent)]" />
       </div>
 
@@ -101,12 +150,24 @@ export function Studio() {
 
       <main>
         <section id="top" className="flex min-h-[100svh] flex-col justify-end px-6 pt-24 pb-10 md:px-10 md:pb-14">
-          <p className="hero-fade text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">
+          <p className="hero-kicker text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">
             {profile.title} · {profile.location}
           </p>
-          <h1 className="display mt-6 text-[clamp(4.6rem,16vw,12.5rem)] leading-[0.82]">
+          <h1
+            className="display mt-6 text-[clamp(4.6rem,16vw,12.5rem)] leading-[0.82]"
+            aria-label="Shayan Hamidi"
+          >
             <span className="block overflow-hidden">
-              <span className="hero-line block">Shayan</span>
+              <span className="hero-line hero-name block whitespace-nowrap" aria-hidden="true">
+                {["S", "h", "a", "y", "a", "n"].map((char, index) => (
+                  <span
+                    key={`${char}-${index}`}
+                    className="hero-piece hero-char inline-block"
+                  >
+                    {char}
+                  </span>
+                ))}
+              </span>
             </span>
             <span className="block overflow-hidden">
               <span className="hero-line block italic">Hamidi</span>

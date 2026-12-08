@@ -195,6 +195,45 @@ a {
   transform-origin: left center;
 }
 
+html.is-intro,
+html.is-intro body {
+  overflow: hidden;
+}
+
+html.is-intro header,
+html.is-intro .scroll-progress,
+html.is-intro .hero-line,
+html.is-intro .hero-kicker,
+html.is-intro .hero-fade {
+  visibility: hidden;
+}
+
+.intro-columns {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html.is-intro .intro-columns {
+  opacity: 1;
+  visibility: visible;
+}
+
+.intro-column {
+  flex: 1;
+  height: 100%;
+  background: color-mix(in srgb, var(--ink) 7%, var(--bg));
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--accent) 80%, transparent);
+}
+
+.intro-column:last-child {
+  box-shadow: none;
+}
+
 .hero-line {
   color: var(--ink);
   background-image: linear-gradient(
@@ -235,9 +274,53 @@ a {
   }
 }
 
+@property --shine-shift {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+.hero-line.hero-name {
+  background-image: none;
+  background-clip: border-box;
+  -webkit-background-clip: border-box;
+  -webkit-text-fill-color: currentcolor;
+  color: var(--ink);
+  animation-name: name-shine-split;
+}
+
+.hero-piece {
+  background-image: linear-gradient(
+    100deg,
+    var(--ink) 0%,
+    var(--ink) 38%,
+    var(--accent) 50%,
+    var(--ink) 62%,
+    var(--ink) 100%
+  );
+  background-size: calc(var(--line-w, 12rem) * 2.2) 100%;
+  background-repeat: no-repeat;
+  background-position: calc(var(--shine-shift) - var(--char-x, 0px)) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+@keyframes name-shine-split {
+  0% {
+    --shine-shift: 0px;
+  }
+  46%,
+  100% {
+    --shine-shift: calc(var(--line-w, 12rem) * -1.2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-line,
-  .hero-line.italic {
+  .hero-line.italic,
+  .hero-piece {
     animation: none;
     background-image: none;
     color: var(--ink);

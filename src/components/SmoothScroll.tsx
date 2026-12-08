@@ -26,7 +26,12 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     gsap.ticker.add(onTick);
     gsap.ticker.lagSmoothing(0);
 
+    if (document.documentElement.classList.contains("is-intro")) lenis.stop();
+    const unlock = () => lenis.start();
+    window.addEventListener("intro-unlock", unlock);
+
     return () => {
+      window.removeEventListener("intro-unlock", unlock);
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };
