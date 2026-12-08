@@ -2,11 +2,31 @@
 @import "lenis/dist/lenis.css";
 
 :root {
-  --bg: #090909;
-  --ink: #f4f1ea;
-  --muted: #9a958c;
-  --line: rgba(244, 241, 234, 0.14);
+  --bg: #0c0c0b;
+  --ink: #f3f0e8;
+  --muted: #9c978e;
+  --line: rgba(243, 240, 232, 0.14);
   --accent: #e4ff4a;
+  --accent-ink: #141413;
+  --header: rgba(12, 12, 11, 0.92);
+  --scroll-thumb: rgba(243, 240, 232, 0.28);
+  --scroll-thumb-hover: #e4ff4a;
+  --selection-ink: #141413;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f5f7fb;
+  --ink: #12141a;
+  --muted: #5c6570;
+  --line: rgba(18, 20, 26, 0.12);
+  --accent: #5c7200;
+  --accent-ink: #f7f8f4;
+  --header: rgba(245, 247, 251, 0.92);
+  --scroll-thumb: rgba(18, 20, 26, 0.28);
+  --scroll-thumb-hover: #5c7200;
+  --selection-ink: #141413;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -20,15 +40,44 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   background: var(--bg);
   color: var(--ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll-thumb) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: var(--scroll-thumb);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scroll-thumb-hover);
+}
+
+html::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 body {
   margin: 0;
   min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
   text-rendering: optimizeLegibility;
 }
@@ -40,7 +89,100 @@ a {
 
 ::selection {
   background: var(--accent);
-  color: #111;
+  color: var(--accent-ink);
+}
+
+.mark {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0% 3px;
+  transition:
+    background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease;
+}
+
+.mark:hover,
+.mark:focus-visible {
+  background-size: 100% 3px;
+}
+
+:root:not([data-theme="light"]) .mark:hover,
+:root:not([data-theme="light"]) .mark:focus-visible {
+  color: var(--accent);
+}
+
+.title-hover {
+  transition: color 0.25s ease;
+}
+
+:root:not([data-theme="light"]) .title-hover:hover {
+  color: var(--accent);
+}
+
+:root[data-theme="light"] .title-hover:hover {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 100% 3px;
+}
+
+.icon-hit {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--ink);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.icon-hit:hover,
+.icon-hit:focus-visible {
+  background: var(--accent);
+  color: var(--accent-ink);
+  transform: translateY(-2px);
+}
+
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 42s linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0.75rem;
+  }
+
+  .marquee-group[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 .display {
@@ -51,4 +193,63 @@ a {
 
 .progress {
   transform-origin: left center;
+}
+
+.hero-line {
+  color: var(--ink);
+  background-image: linear-gradient(
+    100deg,
+    var(--ink) 0%,
+    var(--ink) 38%,
+    var(--accent) 50%,
+    var(--ink) 62%,
+    var(--ink) 100%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: name-shine 4.6s ease-in-out infinite;
+}
+
+.hero-line.italic {
+  animation-delay: 0.7s;
+}
+
+@keyframes name-shine {
+  0% {
+    background-position: 100% 50%;
+  }
+  46% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hero-line {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line,
+  .hero-line.italic {
+    animation: none;
+    background-image: none;
+    color: var(--ink);
+    -webkit-text-fill-color: var(--ink);
+  }
+}
+
+.theme-icon {
+  display: none;
+}
+
+:root:not([data-theme="light"]) .theme-icon-sun,
+:root[data-theme="light"] .theme-icon-moon {
+  display: block;
 }

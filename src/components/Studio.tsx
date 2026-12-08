@@ -2,8 +2,9 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { jobs, profile, projects } from "@/data/career";
+import { jobs, libraries, profile, projects } from "@/data/career";
 
 export function Studio() {
   const root = useRef<HTMLDivElement>(null);
@@ -51,13 +52,13 @@ export function Studio() {
 
       gsap.utils.toArray<HTMLElement>(".case").forEach((item) => {
         gsap.from(item.querySelector(".case-title"), {
-          y: 70,
+          y: 18,
           autoAlpha: 0,
-          duration: 1,
+          duration: 0.7,
           ease: "power3.out",
           scrollTrigger: {
             trigger: item,
-            start: "top 78%",
+            start: "top 88%",
           },
         });
       });
@@ -68,31 +69,29 @@ export function Studio() {
 
   return (
     <div ref={root} className="bg-[var(--bg)] text-[var(--ink)]">
-      <div className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-px bg-white/10">
-        <div ref={bar} className="progress h-full w-full bg-[var(--accent)]" />
+      <div className="pointer-events-none fixed top-0 right-0 left-0 z-50 h-0.5 bg-[var(--line)]">
+        <div ref={bar} className="progress h-full w-full origin-left bg-[var(--accent)]" />
       </div>
 
       <header
         className={`fixed top-0 right-0 left-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
           scrolled
-            ? "border-[var(--line)] bg-[#090909]/95 backdrop-blur-md"
+            ? "border-[var(--line)] bg-[var(--header)] backdrop-blur-md"
             : "border-transparent bg-transparent"
         }`}
       >
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-6 text-[13px] tracking-[0.16em] text-[var(--ink)] uppercase md:px-10">
-          <a href="#top" className="hover:text-[var(--accent)]">
+          <a href="#top" className="mark">
             Shayan Hamidi
           </a>
-          <nav className="flex gap-6">
-            <a className="hover:text-[var(--accent)]" href="#work">
+          <nav className="flex items-center gap-6">
+            <a className="mark" href="#work">
               Work
             </a>
-            <a className="hover:text-[var(--accent)]" href="#path">
-              Path
-            </a>
-            <a className="hover:text-[var(--accent)]" href="#contact">
+            <a className="mark" href="#contact">
               Contact
             </a>
+            <ThemeToggle />
           </nav>
         </div>
       </header>
@@ -110,100 +109,93 @@ export function Studio() {
               <span className="hero-line block italic">Hamidi</span>
             </span>
           </h1>
-          <div className="mt-12 grid items-end gap-10 md:grid-cols-[1fr_minmax(280px,420px)]">
-            <p className="hero-fade max-w-xl text-lg leading-relaxed text-[var(--muted)] md:text-xl">
-              {profile.summary}
-            </p>
-            <div className="hero-fade flex flex-wrap gap-x-6 gap-y-2 text-sm md:justify-end">
-              <a className="border-b border-[var(--accent)] pb-0.5" href={`mailto:${profile.email}`}>
-                Email
-              </a>
-              <a className="border-b border-white/30 pb-0.5 hover:border-[var(--accent)]" href={profile.linkedin}>
-                LinkedIn
-              </a>
-              <a className="border-b border-white/30 pb-0.5 hover:border-[var(--accent)]" href={profile.github}>
-                GitHub
-              </a>
+          <div className="mt-12 grid items-end gap-8 md:grid-cols-[1fr_minmax(200px,280px)] md:gap-12">
+            <div>
+              <p className="hero-fade max-w-xl text-lg leading-relaxed text-[var(--muted)] md:text-xl">
+                {profile.summary}
+              </p>
+              <div className="hero-fade mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+                <a className="mark" href={`mailto:${profile.email}`}>
+                  Email
+                </a>
+                <a className="mark" href={profile.linkedin}>
+                  LinkedIn
+                </a>
+                <a className="mark" href={profile.github}>
+                  GitHub
+                </a>
+              </div>
             </div>
+            <figure className="hero-fade w-28 justify-self-start md:w-[13rem] md:justify-self-end">
+              <Image
+                src="/portrait.jpg"
+                alt="Graphic portrait of Shayan Hamidi"
+                width={768}
+                height={1024}
+                priority
+                className="h-auto w-full border border-[var(--line)]"
+              />
+            </figure>
           </div>
         </section>
+
+        <StackMarquee />
 
         <section id="work" className="px-6 md:px-10">
           <div className="mx-auto max-w-[1440px] border-t border-[var(--line)] pt-8">
             <p className="text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">Selected work</p>
-          </div>
-          <div className="mx-auto max-w-[1440px]">
-            {projects.map((project, index) => (
-              <article key={project.id} className="case border-t border-[var(--line)] py-16 md:py-24">
-                <div className="grid gap-8 md:grid-cols-[180px_1fr] md:gap-16">
-                  <p className="text-sm tracking-[0.18em] text-[var(--muted)] uppercase">
-                    {String(index + 1).padStart(2, "0")}
-                    <span className="mt-3 block normal-case tracking-normal">{project.dates}</span>
-                  </p>
-                  <div>
-                    <h2 className="case-title display text-[clamp(3rem,7vw,6.5rem)] leading-[0.9]">
-                      {project.link ? (
-                        <a href={project.link} className="hover:text-[var(--accent)]">
-                          {project.name}
-                        </a>
+            <div className="mt-6">
+              {timeline.map((entry) => {
+                const mark = timelineMark(entry.dates);
+                return (
+                  <article
+                    key={entry.id}
+                    className="case grid grid-cols-[4.5rem_1rem_minmax(0,1fr)] gap-x-3 md:grid-cols-[6.5rem_1.25rem_minmax(0,1fr)] md:gap-x-6"
+                  >
+                    <div className="py-5 text-right md:py-6">
+                      <p className="display text-[1.7rem] leading-none md:text-[2rem]">{mark.year}</p>
+                      <p className="mt-1.5 text-[11px] leading-tight tracking-[0.08em] text-[var(--muted)] uppercase">
+                        {mark.start}
+                        <span className={`mt-0.5 block ${mark.ongoing ? "text-[var(--accent)]" : ""}`}>{mark.end}</span>
+                      </p>
+                    </div>
+                    <div className="relative flex justify-center">
+                      <span className="absolute inset-y-0 w-px bg-[var(--line)]" aria-hidden="true" />
+                      <span
+                        className={`relative mt-[1.7rem] size-2.5 shrink-0 rounded-full ring-4 ring-[var(--bg)] md:mt-8 ${
+                          mark.ongoing ? "bg-[var(--accent)]" : "border border-[var(--ink)] bg-[var(--bg)]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="min-w-0 py-5 md:py-6">
+                      {entry.kind === "project" ? (
+                        <ProjectBody project={entry.project} />
                       ) : (
-                        project.name
+                        <RoleBody job={entry.job} />
                       )}
-                    </h2>
-                    <p className="mt-5 text-sm tracking-[0.14em] text-[var(--muted)] uppercase">
-                      {project.role}
-                      {project.team ? ` · ${project.team}` : ""}
-                      {project.intl ? " · International" : ""}
-                    </p>
-                    <p className="mt-8 max-w-2xl text-lg leading-relaxed text-[var(--ink)]/90">{project.points[0]}</p>
-                    <ul className="mt-5 max-w-2xl space-y-2 text-base leading-relaxed text-[var(--muted)]">
-                      {project.points.slice(1).map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                    <p className="mt-8 text-sm text-[var(--muted)]">{project.stack.join("  ·  ")}</p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="path" className="px-6 py-24 md:px-10 md:py-32">
-          <div className="mx-auto max-w-[1440px] border-t border-[var(--line)] pt-10">
-            <p className="text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">Path</p>
-            <div className="mt-12 divide-y divide-[var(--line)] border-y border-[var(--line)]">
-              {jobs.map((job) => (
-                <article key={`${job.company}-${job.role}-${job.dates}`} className="grid gap-3 py-8 md:grid-cols-[220px_1fr] md:gap-16 md:py-10">
-                  <p className="text-sm text-[var(--muted)]">{job.dates}</p>
-                  <div>
-                    <h3 className="display text-3xl md:text-4xl">
-                      {job.role}
-                      <span className="text-[var(--muted)]"> — {job.company}</span>
-                    </h3>
-                    <p className="mt-2 text-sm text-[var(--muted)]">{job.location}</p>
-                    <ul className="mt-4 max-w-2xl space-y-2 text-[15px] leading-relaxed text-[var(--muted)]">
-                      {job.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              ))}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        <section id="contact" className="px-6 pt-10 pb-24 md:px-10 md:pb-32">
-          <div className="mx-auto max-w-[1440px] border-t border-[var(--line)] pt-16">
-            <p className="text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">Contact</p>
-            <a
-              href={`mailto:${profile.email}`}
-              className="display mt-6 block text-[clamp(3rem,8vw,7.5rem)] leading-[0.9] hover:text-[var(--accent)]"
-            >
-              Let’s talk.
+        <section id="contact" className="px-6 md:px-10">
+          <div className="mx-auto flex max-w-[1440px] flex-col gap-3 border-t border-[var(--line)] py-8 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">Contact</p>
+              <a
+                href={`mailto:${profile.email}`}
+                className="title-hover display mt-2 block text-[clamp(2rem,4vw,3rem)] leading-none"
+              >
+                Let’s talk.
+              </a>
+            </div>
+            <a className="mark text-sm" href={`mailto:${profile.email}`}>
+              {profile.email}
             </a>
-            <p className="mt-6 text-[var(--muted)]">{profile.email}</p>
           </div>
         </section>
       </main>
@@ -229,6 +221,170 @@ export function Studio() {
   );
 }
 
+const MONTHS: Record<string, number> = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+};
+
+function startKey(dates: string) {
+  const [month, year] = dates.split(" – ")[0].split(" ");
+  return Number(year) * 12 + (MONTHS[month] ?? 0);
+}
+
+const timeline = [
+  ...projects.map((project) => ({
+    kind: "project" as const,
+    id: project.id,
+    dates: project.dates,
+    sort: startKey(project.dates),
+    project,
+  })),
+  ...jobs
+    .filter((job) => job.company === "Nadin Soft")
+    .map((job) => ({
+      kind: "role" as const,
+      id: `${job.role}-${job.dates}`,
+      dates: job.dates,
+      sort: startKey(job.dates),
+      job,
+    })),
+].sort((a, b) => b.sort - a.sort);
+
+function ProjectBody({ project }: { project: (typeof projects)[number] }) {
+  return (
+    <>
+      <h2 className="case-title display text-[clamp(1.7rem,2.5vw,2.25rem)] leading-none">
+        {project.link ? (
+          <a href={project.link} className="title-hover">
+            {project.name}
+          </a>
+        ) : (
+          project.name
+        )}
+      </h2>
+      <p className="mt-2 text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase">
+        {project.role}
+        {project.team ? ` · ${project.team}` : ""}
+        {project.intl ? " · International" : ""}
+      </p>
+      <p className="mt-2.5 max-w-2xl text-sm leading-snug text-[var(--ink)]/90">{project.points[0]}</p>
+      <ul className="mt-1.5 max-w-2xl space-y-1 text-sm leading-snug text-[var(--muted)]">
+        {project.points.slice(1).map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+      <p className="mt-2.5 text-xs text-[var(--muted)]">{project.stack.join("  ·  ")}</p>
+    </>
+  );
+}
+
+function RoleBody({ job }: { job: (typeof jobs)[number] }) {
+  return (
+    <>
+      <h2 className="case-title display text-[clamp(1.7rem,2.5vw,2.25rem)] leading-none">
+        {job.role}
+      </h2>
+      <p className="mt-2 text-[11px] tracking-[0.14em] text-[var(--muted)] uppercase">
+        {job.company} · {job.location}
+      </p>
+      <ul className="mt-2.5 max-w-2xl space-y-1 text-sm leading-snug text-[var(--muted)]">
+        {job.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function timelineMark(dates: string) {
+  const [start, end = ""] = dates.split(" – ");
+  const year = start.slice(-4);
+  const startMonth = start.slice(0, -5);
+  const ongoing = end === "Present";
+  const endLabel = ongoing ? "Present" : end.endsWith(year) ? end.slice(0, -5) : end;
+  return { year, start: startMonth, end: endLabel, ongoing };
+}
+
+function StackMarquee() {
+  return (
+    <section aria-label="Libraries and stack" className="marquee border-y border-[var(--line)] py-5">
+      <div className="marquee-track">
+        <MarqueeGroup />
+        <MarqueeGroup hidden />
+      </div>
+    </section>
+  );
+}
+
+function MarqueeGroup({ hidden = false }: { hidden?: boolean }) {
+  return (
+    <ul className="marquee-group flex shrink-0 items-center" aria-hidden={hidden || undefined}>
+      {libraries.map((name) => (
+        <li key={name} className="flex items-center px-5 text-sm tracking-[0.16em] text-[var(--ink)] uppercase">
+          <span className="mr-5 text-[var(--accent)]" aria-hidden="true">
+            ●
+          </span>
+          {name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ThemeToggle() {
+  return (
+    <button
+      type="button"
+      aria-label="Toggle color theme"
+      onClick={() => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === "light" ? "dark" : "light";
+        root.dataset.theme = next;
+        localStorage.setItem("theme", next);
+      }}
+      className="icon-hit h-8 w-8 border border-[var(--line)] normal-case"
+    >
+      <SunIcon />
+      <MoonIcon />
+    </button>
+  );
+}
+
+function SunIcon() {
+  return (
+    <svg className="theme-icon theme-icon-sun" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        d="M12 4.5V3m0 18v-1.5M4.5 12H3m18 0h-1.5M6.4 6.4 5.3 5.3m13.4 13.4-1.1-1.1M17.6 6.4l1.1-1.1M6.4 17.6l-1.1 1.1M12 8.2a3.8 3.8 0 1 1 0 7.6 3.8 3.8 0 0 1 0-7.6Z"
+      />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg className="theme-icon theme-icon-moon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M14.5 3.2a8.2 8.2 0 1 0 6.3 12.9A7.2 7.2 0 0 1 14.5 3.2Z"
+      />
+    </svg>
+  );
+}
+
 function FooterLink({
   href,
   label,
@@ -245,7 +401,7 @@ function FooterLink({
       aria-label={label}
       title={label}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-      className="text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+      className="icon-hit"
     >
       {children}
     </a>

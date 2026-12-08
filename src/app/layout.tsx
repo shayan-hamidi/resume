@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Outfit } from "next/font/google";
 import "./globals.css";
 
+const themeBoot = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}})();`;
+
 const display = Instrument_Serif({
   variable: "--font-display",
   subsets: ["latin"],
@@ -23,8 +25,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} h-full bg-[#090909]`}>
-      <body className="min-h-full bg-[#090909] antialiased">{children}</body>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${body.variable} h-full`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
+      </head>
+      <body className="min-h-full bg-[var(--bg)] text-[var(--ink)] antialiased">{children}</body>
     </html>
   );
 }

@@ -22,6 +22,25 @@ export type Project = {
   link?: string;
 };
 
+export const libraries = [
+  "React",
+  "Next.js",
+  "Vue 3",
+  "TypeScript",
+  "Vite",
+  "MUI",
+  "Tailwind",
+  "Vuetify",
+  "TanStack Query",
+  "React Hook Form",
+  "React Native",
+  "Expo",
+  "Vitest",
+  "i18n",
+  "Axios",
+  "BPMN",
+];
+
 export const projects: Project[] = [
   {
     id: "falcon",
