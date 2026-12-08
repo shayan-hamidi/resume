@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { jobs, libraries, profile, projects } from "@/data/career";
+import { certificates, jobs, libraries, profile, projects } from "@/data/career";
 
 export function Studio() {
   const root = useRef<HTMLDivElement>(null);
@@ -87,6 +87,9 @@ export function Studio() {
           <nav className="flex items-center gap-6">
             <a className="mark" href="#work">
               Work
+            </a>
+            <a className="mark hidden sm:inline" href="#certificates">
+              Certificates
             </a>
             <a className="mark" href="#contact">
               Contact
@@ -179,6 +182,33 @@ export function Studio() {
                 );
               })}
             </div>
+          </div>
+        </section>
+
+        <section id="certificates" className="px-6 md:px-10">
+          <div className="mx-auto max-w-[1440px] border-t border-[var(--line)] pt-8">
+            <p className="text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">Certificates</p>
+            <ul className="mt-4 grid md:grid-cols-2 md:gap-x-16">
+              {certificates.map((cert) => (
+                <li
+                  key={cert.id}
+                  className="border-b border-[var(--line)] py-4 last:border-b-0 md:[&:nth-last-child(-n+2)]:border-b-0"
+                >
+                  {cert.url ? (
+                    <a className="mark" href={cert.url} target="_blank" rel="noreferrer">
+                      {cert.name}
+                    </a>
+                  ) : (
+                    <p>{cert.name}</p>
+                  )}
+                  <p className="mt-1 text-[12px] tracking-[0.08em] text-[var(--muted)] uppercase">
+                    {cert.issuer}
+                    <span className="mx-2">·</span>
+                    {cert.issued}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

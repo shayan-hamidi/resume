@@ -1,13 +1,13 @@
 export const profile = {
   name: "Shayan Hamidi",
   title: "Frontend Lead",
-  location: "Tehran · Open to remote",
+  location: "Tehran · Open to relocation",
   email: "sha.hamidi10@gmail.com",
   linkedin: "https://www.linkedin.com/in/shayan-hamidi2001/",
   github: "https://github.com/shayan-hamidi",
   telegram: "https://t.me/about_shine",
   summary:
-    "Five years shipping production frontends — from Iran’s national tax platform to international media products and an enterprise AI shell. I lead teams, own hard UI systems, and keep the stack honest.",
+    "Five years shipping production frontends — from Iran’s national tax platform to international media products and an enterprise AI shell. I lead teams, own hard UI systems, and keep the stack honest. I am enthusiastic about international projects and would love to relocate.",
 };
 
 export type Project = {
@@ -21,6 +21,59 @@ export type Project = {
   points: string[];
   link?: string;
 };
+
+export type Certificate = {
+  id: string;
+  name: string;
+  issuer: string;
+  issued: string;
+  url?: string;
+};
+
+export const certificates: Certificate[] = [
+  {
+    id: "html-css-depth",
+    name: "HTML and CSS in Depth",
+    issuer: "Meta",
+    issued: "Jan 2023",
+    url: "https://www.coursera.org/verify/XC27XPM7DBUS",
+  },
+  {
+    id: "react-basics",
+    name: "React Basics",
+    issuer: "Meta",
+    issued: "Jan 2023",
+    url: "https://www.coursera.org/verify/PMCR7S9FVUC9",
+  },
+  {
+    id: "version-control",
+    name: "Version Control",
+    issuer: "Meta",
+    issued: "Jan 2023",
+    url: "https://www.coursera.org/verify/NGPXWCHSA9BU",
+  },
+  {
+    id: "advanced-react",
+    name: "Advanced React.js",
+    issuer: "Meta",
+    issued: "Dec 2022",
+    url: "https://www.coursera.org/verify/Q3N59NPXTXAH",
+  },
+  {
+    id: "intro-frontend",
+    name: "Introduction to Front-End Development",
+    issuer: "Meta",
+    issued: "Dec 2022",
+    url: "https://www.coursera.org/verify/H3TKULXC9M5C",
+  },
+  {
+    id: "programming-js",
+    name: "Programming with JavaScript",
+    issuer: "Meta",
+    issued: "Dec 2022",
+    url: "https://www.coursera.org/verify/LE5KTBMJPFK3",
+  },
+];
 
 export const libraries = [
   "React",
