@@ -10,6 +10,7 @@ export function Studio() {
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const curtain = useRef<HTMLDivElement>(null);
+  const portraitPanel = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -37,12 +38,16 @@ export function Studio() {
       if (reduced) return;
 
       const curtainEl = curtain.current;
+      const panelEl = portraitPanel.current;
       const hamidi = root.current?.querySelector<HTMLElement>(".hero-line.italic");
       const chars = gsap.utils.toArray<HTMLElement>(".hero-char");
       const columns = gsap.utils.toArray<HTMLElement>(".intro-column");
       const line = root.current?.querySelector<HTMLElement>(".hero-name");
+      const portrait = root.current?.querySelector<HTMLElement>(".hero-portrait");
+      const center = columns[3];
+      const sides = columns.filter((column) => column !== center);
 
-      if (!hamidi || !line || !curtainEl || columns.length === 0) return;
+      if (!hamidi || !line || !curtainEl || !panelEl || !portrait || !center) return;
 
       const lineBox = line.getBoundingClientRect();
       line.style.setProperty("--line-w", `${lineBox.width}px`);
@@ -50,17 +55,29 @@ export function Studio() {
         piece.style.setProperty("--char-x", `${piece.getBoundingClientRect().left - lineBox.left}px`);
       });
 
+      const from = center.getBoundingClientRect();
+      const to = portrait.getBoundingClientRect();
+
       gsap.set(".hero-line", { autoAlpha: 1 });
       gsap.set(chars, { yPercent: 110 });
       gsap.set(hamidi, { yPercent: 110 });
       gsap.set(".hero-kicker", { autoAlpha: 0, y: 8 });
       gsap.set(".hero-fade", { autoAlpha: 0, y: 16 });
+      gsap.set(portrait, { autoAlpha: 0 });
       gsap.set(["header", ".scroll-progress"], { autoAlpha: 0 });
+      gsap.set(panelEl, {
+        left: from.left,
+        top: from.top,
+        width: from.width,
+        height: from.height,
+        autoAlpha: 1,
+      });
+      gsap.set(center, { autoAlpha: 0 });
 
       const finish = () => {
         window.removeEventListener("pointerdown", skip);
         window.removeEventListener("keydown", skip);
-        gsap.set(curtainEl, { autoAlpha: 0 });
+        gsap.set([curtainEl, panelEl], { autoAlpha: 0 });
         document.documentElement.classList.remove("is-intro");
         window.dispatchEvent(new Event("intro-unlock"));
       };
@@ -71,7 +88,7 @@ export function Studio() {
       const tl = gsap.timeline({ onComplete: finish });
 
       tl.to(
-        columns,
+        sides,
         {
           yPercent: (index) => (index % 2 === 0 ? -110 : 110),
           duration: 1.15,
@@ -80,8 +97,22 @@ export function Studio() {
         },
         0.05,
       )
+        .to(
+          panelEl,
+          {
+            left: to.left,
+            top: to.top,
+            width: to.width,
+            height: to.height,
+            duration: 1.05,
+            ease: "power4.inOut",
+          },
+          0.22,
+        )
         .to(chars, { yPercent: 0, duration: 1, ease: "power4.out" }, 0.32)
         .to(hamidi, { yPercent: 0, duration: 1, ease: "power4.out" }, 0.48)
+        .to(panelEl, { autoAlpha: 0, duration: 0.28 }, 1.12)
+        .to(portrait, { autoAlpha: 1, duration: 0.28 }, "<")
         .to(".hero-kicker", { autoAlpha: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.95)
         .to(["header", ".scroll-progress"], { autoAlpha: 1, duration: 0.45, ease: "power2.out" }, "<")
         .to(".hero-fade", { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: "power3.out" }, 1.15);
@@ -115,8 +146,13 @@ export function Studio() {
     <div ref={root} className="bg-[var(--bg)] text-[var(--ink)]">
       <div ref={curtain} className="intro-columns" aria-hidden="true">
         {Array.from({ length: 7 }, (_, index) => (
-          <span key={index} className="intro-column" />
+          <span key={index} className={index === 3 ? "intro-column intro-column-center" : "intro-column"}>
+            {index === 3 ? <img src="/portrait.jpg" alt="" className="intro-column-photo" /> : null}
+          </span>
         ))}
+      </div>
+      <div ref={portraitPanel} className="intro-portrait-panel" aria-hidden="true">
+        <img src="/portrait.jpg" alt="" />
       </div>
       <div className="scroll-progress pointer-events-none fixed top-0 right-0 left-0 z-50 h-0.5 bg-[var(--line)]">
         <div ref={bar} className="progress h-full w-full origin-left bg-[var(--accent)]" />
@@ -190,7 +226,7 @@ export function Studio() {
                 </a>
               </div>
             </div>
-            <figure className="hero-fade w-28 justify-self-start md:w-[13rem] md:justify-self-end">
+            <figure className="hero-portrait w-28 justify-self-start md:w-[13rem] md:justify-self-end">
               <Image
                 src="/portrait.jpg"
                 alt="Graphic portrait of Shayan Hamidi"
