@@ -1,12 +1,10 @@
-# Portfolio (Next.js)
+# Portfolio — Shayan Hamidi
 
-Deployable portfolio site for Shayan Hamidi — App Router, TypeScript, Tailwind.
+Next.js (App Router) + TypeScript + Tailwind portfolio for Vercel.
 
-Career source material lives **outside** this repo (`../career` on the local workspace). Do not store private career drafts here.
+Career source of truth lives outside this repo (`../career`). Site copy is mirrored in `src/data/career.ts`.
 
 ```bash
 npm install
 npm run dev
 ```
-
-Vercel: connect this GitHub repo (`shayan-hamidi/resume`) when the site is ready.
