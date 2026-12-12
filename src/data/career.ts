@@ -22,6 +22,49 @@ export type Project = {
   link?: string;
 };
 
+export type Sample = {
+  id: string;
+  name: string;
+  summary: string;
+  stack: string[];
+  link: string;
+  demo: string;
+  image: string;
+};
+
+export const samples: Sample[] = [
+  {
+    id: "admin-dashboard-designer",
+    name: "Admin Dashboard Designer",
+    summary:
+      "An arrangeable admin desk for a fictional company, Northline. Pulse, renewals, a read-only account file, and signal feeds. Sample data, not a live ledger.",
+    stack: ["Next.js", "TypeScript", "CSS"],
+    link: "https://github.com/shayan-hamidi/admin-dashboard-designer",
+    demo: "https://admin-dashboard-designer.vercel.app",
+    image: "/samples/admin-dashboard-designer.jpg",
+  },
+  {
+    id: "inkora",
+    name: "Inkora",
+    summary:
+      "A tattoo discovery product: gallery, favorites, collections, and an AI studio for concepts. Still in progress.",
+    stack: ["Next.js", "TypeScript", "Tailwind", "Supabase", "GSAP", "Motion"],
+    link: "https://github.com/shayan-hamidi/Inkora",
+    demo: "https://inkora-rust.vercel.app",
+    image: "/samples/inkora.jpg",
+  },
+  {
+    id: "sightline",
+    name: "Sightline",
+    summary:
+      "Seat booking for a stadium and a cinema. Each room has its own form, then a 3D seat facing the match or the film. The screen plays the Sintel trailer.",
+    stack: ["Vite", "TypeScript", "React Three Fiber", "react-spring"],
+    link: "https://github.com/shayan-hamidi/sightline",
+    demo: "https://shayan-sightline.vercel.app",
+    image: "/samples/sightline.jpg",
+  },
+];
+
 export type Certificate = {
   id: string;
   name: string;
@@ -147,7 +190,7 @@ export const projects: Project[] = [
     points: [
       "Process automation with BPMN2 — user-task nodes load admin-designed dynamic forms.",
       "Claimed users fill and submit to advance the workflow; heavy form-engine and cartable UX.",
-      "Longest early lead track; still available when that team needs help.",
+      "Grew into this lead from the Vue.js developer track. Longest early lead track; still available when that team needs help.",
     ],
   },
   {
@@ -159,7 +202,7 @@ export const projects: Project[] = [
     points: [
       "Company process automation — letters, leave requests, multi-role flows — kept simple with BPMN2.",
       "Customized nodes and a large conditional stepper for customer dashboard data.",
-      "Learned Vue 3 on the job for this product.",
+      "Learned Vue 3 and the Composition API on the job for this product.",
     ],
   },
   {
@@ -170,7 +213,7 @@ export const projects: Project[] = [
     stack: ["React", "TypeScript", "MUI", "React Hook Form", "i18n", "Vitest"],
     points: [
       "National tax platform used across the country by people and accountants.",
-      "Hard data-grid work to match real operational needs; Axios, i18n, MUI, React Hook Form.",
+      "Hard data-grid and performance work under real national usage; Axios, i18n, MUI, React Hook Form.",
       "Unit tests with Vitest — built by hand before coding agents were part of the workflow.",
     ],
   },

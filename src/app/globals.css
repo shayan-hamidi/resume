@@ -248,6 +248,28 @@ html.is-intro .intro-columns {
   object-position: center 20%;
 }
 
+.hero-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle 70vmax at 72% 16vh,
+    color-mix(in srgb, var(--accent) 12%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+:root:not([data-theme="light"]) .hero-ambient {
+  background: radial-gradient(
+    circle 78vmax at 70% 16vh,
+    rgba(255, 252, 236, 0.52) 0%,
+    rgba(255, 250, 230, 0.2) 34%,
+    rgba(228, 255, 74, 0.07) 58%,
+    transparent 76%
+  );
+}
+
 .intro-portrait-panel {
   position: fixed;
   z-index: 82;
@@ -350,6 +372,89 @@ html.is-intro .intro-columns {
     -webkit-text-fill-color: var(--ink);
   }
 }
+
+#work,
+#samples,
+#certificates,
+#contact {
+  scroll-margin-top: 4.5rem;
+}
+
+.sample-card {
+  display: grid;
+  align-items: start;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 4%, var(--bg));
+  color: inherit;
+}
+
+.sample-card:hover {
+  border-color: var(--accent);
+}
+
+.sample-shot {
+  border-bottom: 1px solid var(--line);
+}
+
+.sample-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sample-body {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.4rem 1.25rem;
+}
+
+.sample-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.sample-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  color: inherit;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.sample-link-demo {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.sample-link:hover {
+  border-color: var(--accent);
+}
+
+@media (min-width: 768px) {
+  .sample-card {
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+    align-items: center;
+  }
+
+  .sample-shot {
+    border-right: 1px solid var(--line);
+    border-bottom: 0;
+  }
+
+  .sample-body {
+    padding: 1.7rem 1.6rem 1.4rem;
+  }
+}
+
 
 .theme-icon {
   display: none;

@@ -4,7 +4,46 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { certificates, jobs, libraries, profile, projects } from "@/data/career";
+import { certificates, jobs, libraries, profile, projects, samples } from "@/data/career";
+
+function SampleCard({ sample }: { sample: (typeof samples)[number] }) {
+  return (
+    <article className="sample-card">
+      <div className="sample-shot">
+        <Image
+          src={sample.image}
+          alt=""
+          width={1280}
+          height={800}
+          sizes="(min-width: 768px) 55vw, 100vw"
+          className="sample-photo"
+        />
+      </div>
+      <div className="sample-body">
+        <h2 className="display text-[clamp(2.2rem,4vw,3.2rem)] leading-[0.9]">{sample.name}</h2>
+        <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--muted)]">{sample.summary}</p>
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {sample.stack.map((item) => (
+            <li
+              key={item}
+              className="rounded-full border border-[var(--line)] px-2.5 py-1 text-[11px] tracking-[0.12em] text-[var(--muted)] uppercase"
+            >
+              {item}
+            </li>
+          ))}
+        </ul>
+        <div className="sample-links">
+          <a className="sample-link" href={sample.link} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <a className="sample-link sample-link-demo" href={sample.demo} target="_blank" rel="noreferrer">
+            Demo
+          </a>
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export function Studio() {
   const root = useRef<HTMLDivElement>(null);
@@ -143,7 +182,8 @@ export function Studio() {
   }, []);
 
   return (
-    <div ref={root} className="bg-[var(--bg)] text-[var(--ink)]">
+    <div ref={root} className="relative isolate bg-[var(--bg)] text-[var(--ink)]">
+      <div className="hero-ambient" aria-hidden="true" />
       <div ref={curtain} className="intro-columns" aria-hidden="true">
         {Array.from({ length: 7 }, (_, index) => (
           <span key={index} className={index === 3 ? "intro-column intro-column-center" : "intro-column"}>
@@ -172,6 +212,9 @@ export function Studio() {
           <nav className="flex items-center gap-6">
             <a className="mark" href="#work">
               Work
+            </a>
+            <a className="mark hidden sm:inline" href="#samples">
+              Samples
             </a>
             <a className="mark hidden sm:inline" href="#certificates">
               Certificates
@@ -256,7 +299,11 @@ export function Studio() {
                       <p className="display text-[1.7rem] leading-none md:text-[2rem]">{mark.year}</p>
                       <p className="mt-1.5 text-[11px] leading-tight tracking-[0.08em] text-[var(--muted)] uppercase">
                         {mark.start}
-                        <span className={`mt-0.5 block ${mark.ongoing ? "text-[var(--accent)]" : ""}`}>{mark.end}</span>
+                        {mark.end ? (
+                          <span className={`mt-0.5 block ${mark.ongoing ? "text-[var(--accent)]" : ""}`}>
+                            {mark.end}
+                          </span>
+                        ) : null}
                       </p>
                     </div>
                     <div className="relative flex justify-center">
@@ -278,6 +325,20 @@ export function Studio() {
                   </article>
                 );
               })}
+            </div>
+          </div>
+        </section>
+
+        <section id="samples" className="px-6 md:px-10">
+          <div className="mx-auto max-w-[1440px] border-t border-[var(--line)] pt-8">
+            <p className="text-[13px] tracking-[0.22em] text-[var(--muted)] uppercase">Samples</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
+              Public projects built to show the work. Not client engagements.
+            </p>
+            <div className="mt-8 grid gap-5">
+              {samples.map((sample) => (
+                <SampleCard key={sample.id} sample={sample} />
+              ))}
             </div>
           </div>
         </section>
@@ -377,7 +438,7 @@ const timeline = [
     project,
   })),
   ...jobs
-    .filter((job) => job.company === "Nadin Soft")
+    .filter((job) => job.company === "Nadin Soft" && job.role === "Frontend Lead")
     .map((job) => ({
       kind: "role" as const,
       id: `${job.role}-${job.dates}`,
